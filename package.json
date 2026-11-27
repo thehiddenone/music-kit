@@ -1,0 +1,12 @@
+{
+	"name": "music-kit",
+	"version": "1.0.0",
+	"private": true,
+	"description": "Compose music note by note on SoundFont instruments and generate music with ACE-Step 1.5, from the command line, for Claude",
+	"type": "module",
+	"bin": { "music": "bin/music.mjs" },
+	"engines": { "node": ">=20" },
+	"dependencies": {
+		"spessasynth_core": "4.3.16"
+	}
+}

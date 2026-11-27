@@ -1,0 +1,12 @@
+# LF line endings in the repository and in every checkout, whatever each machine's core.autocrlf says.
+* text=auto eol=lf
+
+# Audio, SoundFonts and MIDI are binary: never converted or diffed as text.
+*.wav binary
+*.ogg binary
+*.mp3 binary
+*.flac binary
+*.mid binary
+*.sf2 binary
+*.sf3 binary
+*.dls binary
