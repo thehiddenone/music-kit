@@ -10,7 +10,7 @@ music-kit is a standalone command-line tool that, together with the AI agent ski
 ```bash
 node bin/music.mjs doctor                    # what is installed
 node bin/music.mjs new ../my-piece --title "My piece"
-node bin/music.mjs build ../my-piece         # -> ../my-piece/final/my-piece.wav
+node bin/music.mjs build ../my-piece         # -> ../my-piece/final/my-piece.wav and my-piece.ogg
 node bin/music.mjs instruments guitar
 node bin/music.mjs ai generate --prompt "slow ambient, warm pads" --duration 60 --out ../takes/ambient.wav
 node bin/music.mjs ai stop
@@ -28,7 +28,7 @@ node bin/music.mjs install-skill             # copies it to ~/.claude/skills/mus
 Needs Node.js 20 or newer.
 
 ```bash
-node bin/music.mjs setup          # the synth library (npm) and the GeneralUser GS SoundFont (31 MB), if missing
+node bin/music.mjs setup          # the synth library and Ogg encoder (npm) and the GeneralUser GS SoundFont (31 MB), if missing
 node bin/music.mjs setup --ai     # also ACE-Step 1.5: Python packages (about 6 GB) and models (about 10 GB)
 ```
 
@@ -43,7 +43,7 @@ Tested on Windows 11 (composing and ACE-Step). macOS and Linux use the same code
 | Path | What |
 | --- | --- |
 | `bin/music.mjs` | The command line. |
-| `lib/` | `score.mjs` (the score), `synth.mjs` (instruments), `build.mjs` (render and mix), `check.mjs` (checks), `audio.mjs` (WAV, filters, loudness), `midi.mjs`, `ace.mjs` (ACE-Step). |
+| `lib/` | `score.mjs` (the score), `synth.mjs` (instruments), `build.mjs` (render and mix), `check.mjs` (checks), `audio.mjs` (WAV, filters, loudness), `ogg.mjs` (Ogg Vorbis), `midi.mjs`, `ace.mjs` (ACE-Step). |
 | `soundfonts/` | Instruments, made by `setup` (not in version control). Any `.sf2`, `.sf3` or `.dls` file put here is used too. |
 | `examples/ukrainian-anthem/` | A complete score: the national anthem of Ukraine (Verbytsky, 1863, public domain) for a string quartet of three violins and a cello, with its own harmony and voice-leading. |
 | `skill/` | The agent skill. |
@@ -55,5 +55,6 @@ Tested on Windows 11 (composing and ACE-Step). macOS and Linux use the same code
 
 - **The kit's own code** is the user's, written for this project.
 - **spessasynth_core** (the SoundFont synthesizer, from npm): Apache License 2.0.
+- **wasm-media-encoders** (the Ogg Vorbis encoder, from npm): MIT License; the libvorbis and libogg code compiled into it is under Xiph.Org's BSD-style license. Ogg files made with it carry no license terms of their own.
 - **GeneralUser GS** by S. Christian Collins: free for any use, including commercial music; the full text is downloaded with it to `soundfonts/GeneralUser-GS.license.txt`.
 - **ACE-Step 1.5**: MIT License for the code; the model files carry the licenses published with them on their download pages (`ace-step/runtime/LICENSE`, `ace-step/models/README.md`).

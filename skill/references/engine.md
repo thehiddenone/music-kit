@@ -46,15 +46,16 @@ Consequences worth knowing:
 - **"no instrument is called …":** run `music instruments <word>` and use a listed name or ID. Names follow the SoundFont's spelling ("Celeste", not "celesta"), so search by part of a word or by family. A name that matches several needs the ID.
 - **"The sections hold N bars, but the score has M":** the sections' bar counts must add up to `bars`.
 - **"a note at bar B, step S is outside the piece":** a note starts before bar 0 or after the last bar. Notes may *end* after the last bar (into `ringOut`), not start there.
-- **"The synthesizer library is missing" or "No SoundFont":** run `music setup`.
+- **"The synthesizer library is missing", "The Ogg encoder … is not installed" or "No SoundFont":** run `music setup` (a kit updated with `git pull` may need it for a new dependency).
 - **A lane is far quieter than the rest** in the level table: its instrument's samples are soft. Raise the lane's `volume`.
 - **Out of memory** on a very long piece: the build holds two stereo buffers the length of the piece (about 100 MB per minute at 44.1 kHz). Set `NODE_OPTIONS=--max-old-space-size=8192`.
 
 ## Other outputs
 
+- `final/<title>.ogg`, always, beside the WAV: Ogg Vorbis made from the same mix (the floats, before the WAV's 24 bits), with exactly as many samples, so a loop stays a loop. Vorbis is lossy and can move peaks by a few hundredths of a dB, which the −1 dBFS ceiling leaves room for. The checks measure the WAV only. `--ogg-quality` (−1 to 10, default 6) sets its quality.
 - `build/<title>.mid`: the notes, tempo and instruments as a standard MIDI file, for a notation program or a DAW. The mix isn't in it. `--no-midi` skips it.
 - `--stems`: each lane as its own WAV, as mixed (filtered, at the lane's level) but before the final gain. They sum to the mix before fades.
 
 ## Where things are
 
-`<kit>/bin/music.mjs` is the command line; `lib/score.mjs` the score, `lib/synth.mjs` the instruments, `lib/build.mjs` the mix, `lib/check.mjs` the checks, `lib/ace.mjs` ACE-Step. `config.json` beside `package.json` is optional: `{ "soundfonts": "<folder>", "aceStep": { ... } }`. The kit's `README.md` covers installing it on another machine.
+`<kit>/bin/music.mjs` is the command line; `lib/score.mjs` the score, `lib/synth.mjs` the instruments, `lib/build.mjs` the mix, `lib/check.mjs` the checks, `lib/ogg.mjs` the Ogg encoder, `lib/ace.mjs` ACE-Step. `config.json` beside `package.json` is optional: `{ "soundfonts": "<folder>", "aceStep": { ... } }`. The kit's `README.md` covers installing it on another machine.

@@ -10,15 +10,15 @@ import { KIT, noteName, soundfontFolder, table, VERSION } from '../lib/paths.mjs
 
 const HELP = `music-kit ${VERSION}: compose music note by note on SoundFont instruments, or generate it with ACE-Step 1.5.
 
-  music setup [--ai] [--models-from <folder>]   install what is missing (synth library, GeneralUser GS SoundFont, links to the agent skill in .claude/skills and .agents/skills; --ai: ACE-Step too)
+  music setup [--ai] [--models-from <folder>]   install what is missing (synth library and Ogg encoder, GeneralUser GS SoundFont, links to the agent skill in .claude/skills and .agents/skills; --ai: ACE-Step too)
       --latest-soundfont   replace GeneralUser GS with its newest upstream version (unverified: no checksum is known)
       --pinned-soundfont   go back to the version the kit pins and checks (v2.0.3)
   music doctor                                  what is installed and working
   music instruments [words]                     list instruments (by part of a name or family)
   music probe <instrument> [--touch]            measure an instrument: level, sustain and release across its range
   music new <folder> [--title "Name"]           start a piece: <folder>/piece.mjs
-  music build <folder | piece.mjs> [options]    score -> final/<name>.wav, with levels and checks
-      --fade-in <s> --fade-out <s> --loop --lufs <n> --peak <dB> --bits 16|24|32 --lowpass <Hz>
+  music build <folder | piece.mjs> [options]    score -> final/<name>.wav and final/<name>.ogg, with levels and checks
+      --fade-in <s> --fade-out <s> --loop --lufs <n> --peak <dB> --bits 16|24|32 --ogg-quality -1..10 --lowpass <Hz>
       --length <s> --out <file> --stems --no-midi
   music check <file.wav> [--loop]               measure a WAV and warn about faults
   music install-skill [--to <skills folder>]    copy the agent skill (default: ~/.claude/skills) and tell it where the kit is
@@ -126,12 +126,16 @@ function linkSkill() {
 	}
 }
 const soundfonts = () => existsSync(soundfontFolder()) ? readdirSync(soundfontFolder()).filter((name) => /\.(sf2|sf3|dls)$/i.test(name)) : []
-const synthInstalled = () => existsSync(path.join(KIT, 'node_modules', 'spessasynth_core', 'package.json'))
+const installed = (name) => existsSync(path.join(KIT, 'node_modules', name, 'package.json'))
+const synthInstalled = () => installed('spessasynth_core')
+const oggInstalled = () => installed('wasm-media-encoders')
+const DEPENDENCIES = Object.keys(JSON.parse(readFileSync(path.join(KIT, 'package.json'), 'utf8')).dependencies ?? {})
 
 async function setup(flags) {
 	if (Number(process.versions.node.split('.')[0]) < 20) throw new Error(`Node.js 20 or newer is needed (this is ${process.versions.node}).`)
-	if (!synthInstalled()) {
-		console.log('Installing the synthesizer library (spessasynth_core)...')
+	const missing = DEPENDENCIES.filter((name) => !installed(name))
+	if (missing.length) {
+		console.log(`Installing ${missing.join(', ')} (npm)...`)
 		const result = spawnSync('npm', ['install', '--omit=dev', '--no-audit', '--no-fund'], { cwd: KIT, stdio: 'inherit', shell: true })
 		if (result.status !== 0) throw new Error('npm install failed.')
 	}
@@ -149,6 +153,7 @@ async function setup(flags) {
 async function doctor() {
 	const rows = [{ part: 'Node.js', state: process.versions.node, note: Number(process.versions.node.split('.')[0]) >= 20 ? '' : 'needs 20 or newer' }]
 	rows.push({ part: 'synthesizer library', state: synthInstalled() ? 'installed' : 'MISSING', note: synthInstalled() ? '' : 'run "music setup"' })
+	rows.push({ part: 'Ogg encoder', state: oggInstalled() ? 'installed' : 'MISSING', note: oggInstalled() ? '' : 'run "music setup"' })
 	const fonts = soundfonts()
 	let count = ''
 	if (synthInstalled() && fonts.length) { const { instruments } = await import('../lib/synth.mjs'); count = `${(await instruments()).length} instruments` }
@@ -256,7 +261,7 @@ async function main() {
 	if (command === 'build') {
 		const { build } = await import('../lib/build.mjs')
 		const { score, folder } = await loadScore(words[0] ?? '.')
-		const options = drop({ fadeIn: number(flags, 'fade-in'), fadeOut: number(flags, 'fade-out'), loop: flags.loop, lufs: number(flags, 'lufs'), peak: number(flags, 'peak'), bits: number(flags, 'bits'), lowpass: number(flags, 'lowpass'), length: number(flags, 'length'), out: flags.out, stems: flags.stems, midi: flags['no-midi'] ? false : undefined })
+		const options = drop({ fadeIn: number(flags, 'fade-in'), fadeOut: number(flags, 'fade-out'), loop: flags.loop, lufs: number(flags, 'lufs'), peak: number(flags, 'peak'), bits: number(flags, 'bits'), oggQuality: number(flags, 'ogg-quality'), lowpass: number(flags, 'lowpass'), length: number(flags, 'length'), out: flags.out, stems: flags.stems, midi: flags['no-midi'] ? false : undefined })
 		const manifest = await build(score, folder, options)
 		process.exitCode = manifest.check.warnings.length ? 1 : 0
 		return

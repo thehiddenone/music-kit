@@ -1,6 +1,6 @@
 ---
 name: music-kit
-description: Compose original instrumental music note by note and produce a finished WAV with music-kit, a standalone command-line tool (SoundFont instruments, no server or app needed), or generate music from a text prompt with its ACE-Step 1.5 commands. Covers designing a recognizable theme, harmony and form in a score file, building it, reading the level tables and checks, loops, and AI takes and covers. Use this whenever the user asks to compose, write, make or generate music, a theme, a soundtrack, a jingle, ambient or background music, or a loop for a game or video, or to change or extend a piece made this way, even if they only say "make a track for X". Not for sound effects, songs you would have to sing, or editing recorded audio.
+description: Compose original instrumental music note by note and produce a finished WAV and Ogg Vorbis file with music-kit, a standalone command-line tool (SoundFont instruments, no server or app needed), or generate music from a text prompt with its ACE-Step 1.5 commands. Covers designing a recognizable theme, harmony and form in a score file, building it, reading the level tables and checks, loops, and AI takes and covers. Use this whenever the user asks to compose, write, make or generate music, a theme, a soundtrack, a jingle, ambient or background music, or a loop for a game or video, or to change or extend a piece made this way, even if they only say "make a track for X". Not for sound effects, songs you would have to sing, or editing recorded audio.
 ---
 
 # music-kit
@@ -69,7 +69,7 @@ export default function compose({ Score, midi, chord, scale }) {
 music build <piece folder>
 ```
 
-One command plays every lane, mixes, writes `final/<title>.wav` (24-bit), and prints the form, the pitch review, the lane levels and the checks; a 10-minute piece with seven instruments takes about 15 seconds, so iterate freely. It also writes `build/<title>.mid` (the notes as a MIDI file), `build/build.json` (everything it measured) and appends what it printed to `logs/build.log`. It exits with code 1 when a check warns.
+One command plays every lane, mixes, writes `final/<title>.wav` (24-bit) and `final/<title>.ogg` beside it (Ogg Vorbis, for games and the web), and prints the form, the pitch review, the lane levels and the checks; a 10-minute piece with seven instruments takes about 15 seconds, so iterate freely. It also writes `build/<title>.mid` (the notes as a MIDI file), `build/build.json` (everything it measured) and appends what it printed to `logs/build.log`. It exits with code 1 when a check warns.
 
 Mix settings come from the score's `mix` and can be overridden on the command line:
 
@@ -80,9 +80,10 @@ Mix settings come from the score's `mix` and can be overridden on the command li
 | `lufs` | `--lufs` | −18 | Loudness target (LUFS). Calm background music and the anthem example sit at −18. |
 | `peak` | `--peak` | −1 | Peak ceiling in dBFS. The gain is held back when the target would pass it; nothing is limited or compressed. |
 | `bits` | `--bits` | 24 | 24-bit PCM. 16 is dithered; 32 is float. |
+| `oggQuality` | `--ogg-quality` | 6 | Vorbis quality, −1 to 10. 6 is near-transparent for music (calm, sparse pieces average about 130 kbps); 3 to 4 when size matters more. |
 | `lowpass` | `--lowpass` | off | A low-pass over the whole mix, in Hz. |
 | `length` | `--length` | the score's | Force the length in seconds. |
-| `out` | `--out` | `final/<title>.wav` | Output file, relative to the piece's folder. |
+| `out` | `--out` | `final/<title>.wav` | Output file, relative to the piece's folder. The `.ogg` is written beside it with the same name. |
 | `stems` | `--stems` | off | Also write each lane as `build/stems/<lane>.wav` (32-bit float), for mixing elsewhere. |
 
 **Finishing touches belong in the score:** `score.finish(callback)` gets the finished mix after levels, fades and loudness are set, and returns what is written; the checks then run on that. Its audio has `channels`, `sampleRate`, `seconds` and helpers; `audio.withSilence({ start, end })` adds seconds of silence before and after the music (the anthem example starts with 2 s). Because it runs after measuring, it changes no level, fade or section time. Don't add silence to a loop: it would be heard on every repeat.
@@ -111,7 +112,7 @@ Write `<piece>/NOTES.md`, short: the user's request in their words and their ans
 
 When you report, lead with where the file is and what to listen for, and be plain about the limits: you couldn't hear it, so whether the theme is memorable, the balance pleasant and the instruments convincing is the user's call. Ask them to tell you what they hear, in any words. Feedback such as "the start glitches" or "there's noise in the background" is how the checks came to exist: find the cause in the audio, fix it, and say what it was.
 
-Don't delete or overwrite a finished file the user has heard when making a new version: write the new one beside it (`--out final/<name>-v2.wav`) so they can compare.
+Don't delete or overwrite a finished file the user has heard when making a new version: write the new one beside it (`--out final/<name>-v2.wav`, which also gives `<name>-v2.ogg`) so they can compare.
 
 ## Reference files
 
