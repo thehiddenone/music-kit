@@ -53,7 +53,7 @@ Tested on Windows 11 (composing and ACE-Step). macOS and Linux use the same code
 
 ## Licenses
 
-- **The kit's own code** is the user's, written for this project.
+- **The kit's own code**: Apache License 2.0.
 - **spessasynth_core** (the SoundFont synthesizer, from npm): Apache License 2.0.
 - **wasm-media-encoders** (the Ogg Vorbis encoder, from npm): MIT License; the libvorbis and libogg code compiled into it is under Xiph.Org's BSD-style license. Ogg files made with it carry no license terms of their own.
 - **GeneralUser GS** by S. Christian Collins: free for any use, including commercial music; the full text is downloaded with it to `soundfonts/GeneralUser-GS.license.txt`.
